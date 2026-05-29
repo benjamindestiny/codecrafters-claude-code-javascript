@@ -7,8 +7,6 @@ async function main() {
   const baseURL =
     process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
 
-    
-
   if (!apiKey) {
     throw new Error("OPENROUTER_API_KEY is not set");
   }
@@ -21,61 +19,62 @@ async function main() {
     baseURL: baseURL,
   });
 
-  messages = [{ role: "user", content: prompt }]
-  loop:
-    response = call_api(messages)
-    append response message to messages
+  const messages = [{ role: "user", content: prompt }];
 
-    if response has no tool_calls:
-        print response.content
-        exit
-
-    for each tool_call in response.tool_calls:
-        result = execute_tool(tool_call)
-        append {
-            role: "tool",
-            tool_call_id: tool_call.id,
-            content: result
-        } to messages
-
-  const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
-    messages: [{ role: "user", content: prompt }],
-    tools: [
-      {
-        type: "function",
-        function: {
-          name: "Read",
-          description: "Read and return the contents of a file",
-          parameters: {
-            type: "object",
-            properties: {
-              file_path: {
-                type: "string",
-                description: "The path to the file to read",
+  while (true) {
+    const response = await client.chat.completions.create({
+      model: "anthropic/claude-haiku-4.5",
+      messages: messages,
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "Read",
+            description: "Read and return the contents of a file",
+            parameters: {
+              type: "object",
+              properties: {
+                file_path: {
+                  type: "string",
+                  description: "The path to the file to read",
+                },
               },
+              required: ["file_path"],
             },
-            required: ["file_path"],
           },
         },
-      },
-    ],
-  });
+      ],
+    });
 
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
+    if (!response.choices || response.choices.length === 0) {
+      throw new Error("no choices in response");
+    }
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
+    const message = response.choices[0].message;
+    messages.push(message);
 
-  if (response.choices[0].message.tool_calls) {
-    const tool = response.choices[0].message.tool_calls[0];
-    const args = JSON.parse(tool.function.arguments);
-    var fileBuffer = readFileSync(args.file_path, "utf-8");
-    console.log(fileBuffer);
-  } else {
-    console.log(response.choices[0].message.content);
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    console.error("Logs from your program will appear here!");
+
+    if (!message.tool_calls) {
+      console.log(message.content);
+      break;
+    }
+
+    for (const tool_call of message.tool_calls) {
+      const args = JSON.parse(tool_call.function.arguments);
+      let result;
+
+      if (tool_call.function.name === "Read") {
+        result = readFileSync(args.file_path, "utf-8");
+      }
+
+      messages.push({
+        role: "tool",
+        tool_call_id: tool_call.id,
+        content: result,
+      });
+    }
   }
 }
 
