@@ -47,6 +47,8 @@ async function main() {
     throw new Error("no choices in response");
   }
 
+  // You can use print statements as follows for debugging, they'll be visible when running tests.
+  console.error("Logs from your program will appear here!");
 
   if (response.choices[0].message.tool_calls) {
     const tool = response.choices[0].message.tool_calls[0];
@@ -57,12 +59,5 @@ async function main() {
     console.log(response.choices[0].message.content);
   }
 }
-
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
-
-  // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
-
 
 main();
