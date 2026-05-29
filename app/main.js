@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -40,7 +40,7 @@ async function main() {
                 },
               },
               required: ["file_path"],
-            },  
+            },
           },
         },
         {
@@ -88,6 +88,9 @@ async function main() {
 
       if (tool_call.function.name === "Read") {
         result = readFileSync(args.file_path, "utf-8");
+      } else if (tool_call.function.name === "Write") {
+        writeFileSync(args.file_path, args.content);
+        result = `File written successfully: ${args.file_path}`;
       }
 
       messages.push({
