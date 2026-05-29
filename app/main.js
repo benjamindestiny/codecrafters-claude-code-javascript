@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { readFileSync, writeFileSync } from "fs";
+import { execSync } from "child_process";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -61,6 +62,23 @@ async function main() {
                 },
               },
               required: ["file_path", "content"],
+            },
+          },
+        },
+         {
+          type: "function",
+          function: {
+            name: "Bash",
+            description: "Execute a bash command and return the output",
+            parameters: {
+              type: "object",
+              properties: {
+                command: {
+                  type: "string",
+                  description: "The bash command to execute",
+                },
+              },
+              required: ["command"],
             },
           },
         },
