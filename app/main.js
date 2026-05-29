@@ -40,7 +40,7 @@ async function main() {
                 },
               },
               required: ["file_path"],
-            },
+            },  
           },
         },
       ],
