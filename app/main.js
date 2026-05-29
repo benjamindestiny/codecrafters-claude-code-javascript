@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync, unlinkSync } from "fs";
 import { execSync } from "child_process";
 
 async function main() {
@@ -65,7 +65,7 @@ async function main() {
             },
           },
         },
-         {
+        {
           type: "function",
           function: {
             name: "Bash",
@@ -109,6 +109,8 @@ async function main() {
       } else if (tool_call.function.name === "Write") {
         writeFileSync(args.file_path, args.content);
         result = `File written successfully: ${args.file_path}`;
+      } else if (tool_call.function.name === "Bash") {
+        result = execSync(args.command, { encoding: "utf-8" });
       }
 
       messages.push({
