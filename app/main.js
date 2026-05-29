@@ -41,7 +41,6 @@ async function main() {
       },
     ],
   });
-  });
 
   if (!response.choices || response.choices.length === 0) {
     throw new Error("no choices in response");
